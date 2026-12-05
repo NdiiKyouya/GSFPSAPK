@@ -325,6 +325,12 @@ body.edit .tb:active{cursor:grabbing}
 body.touch .gh-controls-bar{display:none}body.touch #tkeys{display:block}
 
 .gh-deploy-cluster{display:flex;align-items:stretch;gap:10px}
+.gh-network-btn{
+  align-self:center;min-height:48px;padding:0 16px;border:1px solid rgba(107,200,255,.55);
+  border-radius:8px;background:rgba(22,67,103,.88);color:#d8f6ff;font-size:11px;
+  font-weight:900;letter-spacing:1px;cursor:pointer
+}
+.gh-network-btn:hover{border-color:#9be7ff;background:rgba(30,91,137,.95)}
 .gh-mode-card{
   display:flex;flex-direction:column;justify-content:center;
   background:linear-gradient(135deg,rgba(18,36,64,0.92),rgba(10,20,38,0.95));
@@ -364,6 +370,7 @@ body.touch .gh-controls-bar{display:none}body.touch #tkeys{display:block}
   .gh-right-panel{position:fixed;left:12px;right:12px;top:74px;bottom:86px;z-index:12}
   .gh-bottom{flex-direction:column;align-items:stretch;gap:8px}
   .gh-deploy-cluster{width:100%}
+  .gh-network-btn{flex:1;padding:0 8px;font-size:10px}
   .gh-mode-card{flex:1;min-width:0;padding:8px 12px}
   #go{padding:0 20px;min-height:54px;font-size:15px}
   .gh-sub,.gh-controls-bar,#tkeys{display:none !important}
@@ -482,6 +489,31 @@ body:not(.playing) #lootPrompt{display:none !important}
 .mm-card.on{border-color:#ffd24a;background:linear-gradient(120deg,rgba(185,43,43,.45),rgba(26,52,88,.92));box-shadow:inset 3px 0 #ffd24a}
 .mm-keys{margin-top:12px;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);font-size:11px;color:#b8cbe0;line-height:1.6}
 .mm-keys b{color:#ffd24a}
+
+/* ===== MULTIPLAYER LOBBY ===== */
+#netModal{position:fixed;inset:0;z-index:320;display:none;align-items:center;justify-content:center;background:rgba(3,9,18,.78);backdrop-filter:blur(7px);padding:12px;box-sizing:border-box}
+#netModal.show{display:flex}
+.net-box{width:min(560px,96vw);max-height:92vh;overflow-y:auto;box-sizing:border-box;padding:18px 20px;background:linear-gradient(155deg,rgba(14,28,50,.98),rgba(8,18,34,.99));border:1px solid rgba(255,255,255,.2);border-top:3px solid #67d8ff;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.7);touch-action:pan-y}
+.net-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,.12);padding-bottom:10px;margin-bottom:12px}
+.net-head h2{margin:0;color:#b9efff;font-size:17px;letter-spacing:1.4px}
+.net-close{background:rgba(255,255,255,.1);border:0;color:#fff;width:30px;height:30px;border-radius:6px;font-size:17px;cursor:pointer}
+.net-field{display:flex;flex-direction:column;gap:5px;margin:10px 0;color:#b8cbe0;font-size:11px;font-weight:800;letter-spacing:.7px}
+.net-field input,.net-field select{box-sizing:border-box;width:100%;padding:10px 11px;background:#091526;border:1px solid rgba(255,255,255,.22);border-radius:6px;color:#fff;font-size:13px;font-weight:700}
+.net-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.net-actions button{flex:1;min-width:120px;padding:10px 12px;border:1px solid rgba(255,255,255,.2);border-radius:7px;background:#21436e;color:#fff;font-size:11px;font-weight:900;cursor:pointer}
+.net-actions button.primary{background:linear-gradient(135deg,#0783bb,#1565c0);border-color:#9be7ff}
+.net-actions button.danger{background:#662b37;border-color:#ff8a80}
+.net-actions button:disabled{opacity:.45;cursor:not-allowed}
+#netStatus{min-height:18px;color:#ffd24a;font-size:12px;font-weight:700;line-height:1.45}
+#netHelp{margin:8px 0;color:#9bb3ce;font-size:11px;line-height:1.5}
+#netRoom{display:none;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.14)}
+#netRoom.show{display:block}
+.net-room-code{padding:10px;border-radius:8px;background:rgba(103,216,255,.1);border:1px solid rgba(103,216,255,.4);text-align:center;color:#b9efff;font-size:18px;font-weight:1000;letter-spacing:3px}
+#netPlayers{display:grid;gap:6px;margin:10px 0}
+.net-player{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:6px;background:rgba(255,255,255,.06);color:#e6eef8;font-size:12px;font-weight:700}
+.net-player small{color:#9bb3ce}
+.net-player.ready small{color:#7dffb0}
+.net-note{margin:7px 0;color:#9bb3ce;font-size:10px;line-height:1.45}
 
 </style></head><body>
 <!-- SCREEN GATE: FULLSCREEN LANDSCAPE -->
@@ -671,6 +703,7 @@ body:not(.playing) #lootPrompt{display:none !important}
         <strong id="homeMode">FREE FOR ALL</strong>
         <small id="homeArena">ARENA: IRON YARD</small>
       </div>
+      <button id="networkBtn" class="gh-network-btn">🌐 MULTIPLAYER</button>
       <button id="go">▶ MULAI</button>
     </div>
   </footer>
@@ -686,6 +719,38 @@ body:not(.playing) #lootPrompt{display:none !important}
    <button class="mm-card" data-mode="ctf"><b>03 / DUAL FORTRESS</b><strong>CAPTURE THE FLAG (6v6)</strong><small>6 Team Force vs 6 Team Rebel memperebutkan bendera (3 poin).</small></button>
    <button class="mm-card" data-mode="maze"><b>04 / THE BLACK MAZE</b><strong>ESCAPE FROM LABYRINTH</strong><small>Temukan portal acak dan bertahan sampai tersisa dua peserta.</small></button>
   </div>
+ </div>
+</div>
+
+<!-- MULTIPLAYER ROOM -->
+<div id="netModal" role="dialog" aria-label="Multiplayer LAN dan online">
+ <div class="net-box">
+  <div class="net-head"><h2>ROOM MULTIPLAYER</h2><button class="net-close" id="netClose" aria-label="Tutup">×</button></div>
+  <label class="net-field">ALAMAT SERVER (WebSocket / Secure WebSocket)
+   <input id="netUrl" type="url" inputmode="url" autocomplete="url" value="ws://127.0.0.1:8787" placeholder="ws://IP-HOST:8787 atau wss://domain">
+  </label>
+  <p id="netHelp">LAN: host game di HP, lalu pemain lain masukkan IP host pada Wi-Fi yang sama. Online membutuhkan server WebSocket yang kompatibel.</p>
+  <div class="net-actions">
+   <button id="netCreate" class="primary">BUAT ROOM</button>
+  </div>
+  <label class="net-field">KODE ROOM
+   <input id="netCode" maxlength="16" autocomplete="off" placeholder="Contoh: GS-1234">
+  </label>
+  <div class="net-actions"><button id="netJoin" class="primary">GABUNG ROOM</button></div>
+  <div id="netStatus" role="status" aria-live="polite">Belum terhubung.</div>
+  <section id="netRoom">
+   <div class="net-room-code" id="netRoomCode">GS-----</div>
+   <label class="net-field">MODE PERTANDINGAN
+    <select id="netMode"><option value="ffa">FREE FOR ALL</option><option value="tdm">TEAM DEATHMATCH</option></select>
+   </label>
+   <div id="netPlayers"></div>
+   <div class="net-actions">
+    <button id="netReady">SIAP</button>
+    <button id="netStart" class="primary">MULAI MATCH</button>
+    <button id="netLeave" class="danger">KELUAR ROOM</button>
+   </div>
+   <p class="net-note">Room mendukung 2–8 pemain. Tembakan, posisi, eliminasi, dan respawn disinkronkan; damage dan anti-cheat belum server-authoritative.</p>
+  </section>
  </div>
 </div>
 
@@ -1164,6 +1229,7 @@ function animChar(g,e,t,dt=0.016){
 
 // ===== PEMAIN =====
 const P={isPlayer:true,team:'force',pos:new V3(),vel:new V3(),h:1.7,eye:1.55,hp:100,maxHp:100,yaw:0,pitch:0,slide:0,sdir:new V3(),coyote:0,wallT:0,wn:new V3(),mant:null,dead:0,kills:0,assists:0,deaths:0,damageDealt:0,flagCaptures:0,portalsFound:0,escaped:false,hitBy:{},tp:false,ads:0,jbuf:0,name:'GARUDA'};
+const network={socket:null,id:'',code:'',host:false,mode:'ffa',room:null,match:false,ready:false,lastStateAt:0,remotes:new Map(),deathSeen:new Set(),closing:false};
 P.mesh=mkChar(0xe53935,null);P.mesh.visible=false;
 const spawns=[];for(let i=0;i<12;i++){const a=i/12*Math.PI*2;spawns.push(new V3(Math.cos(a)*78,0,Math.sin(a)*78))}
 function spawn(e){
@@ -1172,7 +1238,7 @@ function spawn(e){
  const pool=isTeamMode?(e.team==='rebel'?spawns.slice(half):spawns.slice(0,half)):spawns;
  const list=pool.length?pool:spawns;
  // Titik spawn tim dipilih persis (tanpa geser jauh), hindari tabrakan dinding & karakter hidup lain
- let alive=[];try{alive=[...bots,P].filter(o=>o&&o!==e&&o.hp>0&&!o.off&&o.pos)}catch{}
+ let alive=[];try{alive=[...bots,P,...(network?[...network.remotes.values()]:[])].filter(o=>o&&o!==e&&o.hp>0&&!o.off&&o.pos)}catch{}
  let ok=false;
  for(let n=0;n<40&&!ok;n++){
   const s=list[Math.floor(Math.random()*list.length)],j=n<12?0:(n<24?1:2);
@@ -1468,6 +1534,7 @@ function blood(p,d,n){const gy=groundY(p.x,p.y,p.z);
   const m=new THREE.Mesh(dGeo,dMat),r=.12+n*.012;m.rotation.x=-Math.PI/2;m.position.set(p.x+d.x*.4,gy+.015,p.z+d.z*.4);m.scale.set(r*(.7+Math.random()*.6),r*(.7+Math.random()*.6),1);scene.add(m);decals.push({m,t:30,r})}}
 // ===== LOOT: isi inventory yang dijatuhkan saat mati =====
 function makeLoot(e){const L=[];
+ if(e.isNetworkPlayer)return L;
  if(e.isPlayer){ammo.forEach((a,i)=>{if(a.mag+a.res>0)L.push({w:i,mag:a.mag,res:a.res})})}
  else{const w=Math.max(0,Math.min(2,(e.ai?e.wp:(e.tgt&&e.tgt.w))|0)),d=WP[w];
   L.push({w,mag:Math.max(1,Math.round(d.mag*(.3+Math.random()*.7))),res:Math.round(d.res*(.15+Math.random()*.55))})}
@@ -1863,7 +1930,8 @@ function openVictoryLeaderboard(titleText,subText,options={}){
 
  const rawRows=[
   {id:'player',name:esc(P.name),team:P.team,damage:Math.round(P.damageDealt||0),kill:P.kills||0,assist:P.assists||0,die:P.deaths||0,captures:P.flagCaptures||0,portals:P.portalsFound||0,escaped:!!P.escaped,isPlayer:true},
-  ...bots.filter(b=>!b.off||b.escaped).map((b,idx)=>({id:'bot_'+idx,name:b.name,team:b.team,damage:Math.round(b.damageDealt||0),kill:b.kills||0,assist:b.assists||0,die:b.deaths||0,captures:b.flagCaptures||0,portals:b.portalsFound||0,escaped:!!b.escaped,isPlayer:false}))
+  ...bots.filter(b=>!b.off||b.escaped).map((b,idx)=>({id:'bot_'+idx,name:b.name,team:b.team,damage:Math.round(b.damageDealt||0),kill:b.kills||0,assist:b.assists||0,die:b.deaths||0,captures:b.flagCaptures||0,portals:b.portalsFound||0,escaped:!!b.escaped,isPlayer:false})),
+  ...[...network.remotes.values()].map(b=>({id:b.networkId,name:esc(b.name),team:b.team,damage:Math.round(b.damageDealt||0),kill:b.kills||0,assist:b.assists||0,die:b.deaths||0,captures:0,portals:0,escaped:false,isPlayer:false}))
  ];
 
  rawRows.forEach(r=>{r.contrib=calcContribution(r)});
@@ -1941,6 +2009,7 @@ function openVictoryLeaderboard(titleText,subText,options={}){
  `}).join('');
  $('lbPlayAgain').textContent='MAIN LAGI';
  $('lbPlayAgain').style.display=intermission?'none':'';
+ if(network.match)$('lbPlayAgain').style.display='none';
  $('lbToLobby').textContent=intermission?'AKHIRI & KE LOBI':'KEMBALI KE LOBI';
  $('lbToLobby').style.display='';
 }
@@ -1972,6 +2041,7 @@ $('lbPlayAgain').onclick=()=>{
 
 $('lbToLobby').onclick=()=>{
  $('lbScene').classList.remove('show');
+ if(network.match)leaveNetworkRoom();
  mazeEscapeIntermission=false;
  resetMatchStats();
  started=false;
@@ -2093,21 +2163,31 @@ function updateObjectives(dt,t){
  }
 
  if(gameMode==='ffa'){
-  const topBot=bots.filter(b=>!b.off).reduce((best,b)=>(!best||b.kills>best.kills)?b:best,null);
-  if(P.kills>=15){
-   sfx(880,.4,'sine',.14);
-   openVictoryLeaderboard('KEMENANGAN DIDAPATKAN!','Target 15 eliminasi Free For All tercapai');
-  }else if(topBot&&topBot.kills>=15){
-   sfx(520,.35,'sawtooth',.12);
-   openVictoryLeaderboard(topBot.name.toUpperCase()+' MENANG!','Bot '+topBot.name+' mencapai 15 eliminasi lebih dulu');
+  if(network.match){
+   const winner=[P,...network.remotes.values()].find(player=>player.kills>=15);
+   if(winner){sfx(winner===P?880:520,.4,'sine',.14);openVictoryLeaderboard(winner===P?'KEMENANGAN DIDAPATKAN!':winner.name.toUpperCase()+' MENANG!','Target 15 eliminasi Free For All tercapai')}
+  }else{
+   const topBot=bots.filter(b=>!b.off).reduce((best,b)=>(!best||b.kills>best.kills)?b:best,null);
+   if(P.kills>=15){
+    sfx(880,.4,'sine',.14);
+    openVictoryLeaderboard('KEMENANGAN DIDAPATKAN!','Target 15 eliminasi Free For All tercapai');
+   }else if(topBot&&topBot.kills>=15){
+    sfx(520,.35,'sawtooth',.12);
+    openVictoryLeaderboard(topBot.name.toUpperCase()+' MENANG!','Bot '+topBot.name+' mencapai 15 eliminasi lebih dulu');
+   }
   }
  }
 
  if(gameMode==='tdm'){
-  const forceKills=P.kills+bots.filter(b=>b.team==='force').reduce((n,b)=>n+b.kills,0);
-  const rebelKills=bots.filter(b=>b.team==='rebel').reduce((n,b)=>n+b.kills,0);
-  $('objectiveHud').textContent='TEAM FORCE (6) '+forceKills+'  —  '+rebelKills+' (6) TEAM REBEL · TARGET 30';
-  if(forceKills>=30||rebelKills>=30){
+  const participants=network.match?[P,...network.remotes.values()]:[P,...bots.filter(b=>!b.off)];
+  const forceTeam=participants.filter(p=>p.team==='force'),rebelTeam=participants.filter(p=>p.team==='rebel');
+  const forceKills=forceTeam.reduce((n,p)=>n+(p.kills||0),0),rebelKills=rebelTeam.reduce((n,p)=>n+(p.kills||0),0);
+  $('objectiveHud').textContent='TEAM FORCE ('+forceTeam.length+') '+forceKills+'  —  '+rebelKills+' ('+rebelTeam.length+') TEAM REBEL · TARGET 30';
+  if(network.match&&(forceKills>=30||rebelKills>=30)){
+   const winner=forceKills>=30?'TEAM FORCE':'TEAM REBEL';
+   sfx(winner==='TEAM FORCE'?880:520,.4,'sine',.14);
+   openVictoryLeaderboard(winner+' MENANG!','Skor Akhir: Team Force '+forceKills+' — '+rebelKills+' Team Rebel');
+  }else if(!network.match&&(forceKills>=30||rebelKills>=30)){
    sfx(880,.4,'sine',.14);
    openVictoryLeaderboard(
     forceKills>=30?'TEAM FORCE MENANG!':'TEAM REBEL MENANG!',
@@ -2116,6 +2196,204 @@ function updateObjectives(dt,t){
   }
  }
 }
+
+// ===== MULTIPLAYER ROOM & STATE SYNC =====
+function createNetworkPlayer(info){
+ const player={networkId:info.id,isNetworkPlayer:true,name:info.name||'PEMAIN',team:info.team==='rebel'?'rebel':'force',hp:100,maxHp:100,
+  pos:new V3(),vel:new V3(),h:1.7,eye:1.55,yaw:0,pitch:0,dead:0,kills:0,assists:0,deaths:0,damageDealt:0,hitBy:{},wp:0,ads:0,off:false,target:null};
+ player.mesh=mkChar(player.team==='force'?0x2388e8:0xe53935,player);spawn(player);player.mesh.position.copy(player.pos);player.mesh.visible=false;
+ player.mesh.userData.teamTag.visible=gameMode==='tdm';player.mesh.userData.teamTag.material.color.setHex(player.team==='force'?0x4fc3f7:0xff5252);
+ return player;
+}
+function removeNetworkPlayer(id){
+ const player=network.remotes.get(id);if(!player)return;
+ player.mesh.traverse(o=>{const i=charMeshes.indexOf(o);if(i>=0)charMeshes.splice(i,1)});
+ scene.remove(player.mesh);network.remotes.delete(id);
+}
+function syncNetworkRoom(room){
+ if(!room||!Array.isArray(room.players))return;
+ network.room=room;network.code=room.code||network.code;network.mode=room.mode==='tdm'?'tdm':'ffa';
+ const self=room.players.find(p=>p.id===network.id);
+ if(self){network.host=!!self.host;network.ready=!!self.ready;P.team=self.team==='rebel'?'rebel':'force'}
+ const ids=new Set();
+ room.players.forEach((info,index)=>{
+  if(!info||typeof info.id!=='string')return;
+  ids.add(info.id);if(info.id===network.id)return;
+  let player=network.remotes.get(info.id);
+  if(!player){player=createNetworkPlayer(info);network.remotes.set(info.id,player)}
+  player.name=String(info.name||'PEMAIN').slice(0,16);player.callsign=String(info.callsign||'').slice(0,12);
+  player.host=!!info.host;player.ready=!!info.ready;player.team=info.team==='rebel'?'rebel':(index%2?'rebel':'force');
+  if(player.mesh?.userData){player.mesh.userData.shirtMat.color.setHex(player.team==='force'?0x2388e8:0xe53935);if(player.mesh.userData.teamTag){player.mesh.userData.teamTag.visible=gameMode==='tdm';player.mesh.userData.teamTag.material.color.setHex(player.team==='force'?0x4fc3f7:0xff5252)}}
+ });
+ for(const id of network.remotes.keys())if(!ids.has(id))removeNetworkPlayer(id);
+ updateNetworkLobbyUI();
+}
+function updateNetworkLobbyUI(){
+ const room=network.room,players=room?.players||[];
+ $('netRoom').classList.toggle('show',!!room);
+ $('netRoomCode').textContent=room?.code||'GS-----';
+ $('netMode').value=network.mode;
+ $('netMode').disabled=!network.host||network.match;
+ $('netReady').disabled=!room||network.host||network.match;
+ $('netReady').textContent=network.ready?'BATAL SIAP':'SIAP';
+ const allReady=players.length>=2&&players.every(p=>p.host||p.ready);
+ $('netStart').style.display=network.host?'':'none';
+ $('netStart').disabled=!network.host||network.match||!allReady;
+ const list=$('netPlayers');list.textContent='';
+ players.forEach(p=>{
+  const row=document.createElement('div'),name=document.createElement('span'),status=document.createElement('small');
+  row.className='net-player'+(p.ready?' ready':'');name.textContent=(p.name||'PEMAIN')+(p.host?' · HOST':'')+(p.id===network.id?' · KAMU':'');
+  status.textContent=p.host?'HOST':p.ready?'SIAP':'MENUNGGU';row.appendChild(name);row.appendChild(status);list.appendChild(row)
+ });
+}
+function networkStatus(message){$('netStatus').textContent=message}
+function sendNetwork(message){
+ if(!network.socket||network.socket.readyState!==WebSocket.OPEN)return false;
+ try{network.socket.send(JSON.stringify(message));return true}
+ catch(error){networkStatus('Pengiriman gagal: '+error.message);return false}
+}
+function showNetworkModal(){
+ $('netModal').classList.add('show');
+ if(!network.socket){network.room=null;updateNetworkLobbyUI()}
+ try{$('netUrl').value=localStorage.getItem('gs_serverUrl')||$('netUrl').value}catch{}
+ $('netMode').value=network.room?network.mode:(['ffa','tdm'].includes(gameMode)?gameMode:'ffa');
+}
+function startNetworkMatch(mode){
+ if(!['ffa','tdm'].includes(mode))mode='ffa';
+ gameMode=mode;network.mode=mode;network.match=true;network.deathSeen.clear();
+ beginMatch();resetMatchStats();
+ bots.forEach(b=>{b.off=true;b.mesh.visible=false});
+ buildArena(mode);
+ P.team=network.room?.players.find(p=>p.id===network.id)?.team==='rebel'?'rebel':'force';
+ P.mesh.userData.shirtMat.color.setHex(mode==='tdm'?(P.team==='force'?0x2388e8:0xe53935):0xe53935);
+ P.mesh.userData.teamTag.visible=mode==='tdm';
+ for(const player of network.remotes.values()){
+  player.team=network.room?.players.find(p=>p.id===player.networkId)?.team==='rebel'?'rebel':'force';
+  player.hp=100;player.dead=0;player.target=null;player.hitBy={};spawn(player);player.mesh.visible=true;reviveChar(player);
+  if(player.mesh.userData){player.mesh.userData.shirtMat.color.setHex(mode==='tdm'?(player.team==='force'?0x2388e8:0xe53935):0xe53935);player.mesh.userData.teamTag.visible=mode==='tdm'}
+ }
+ spawn(P);started=true;network.lastStateAt=0;$('menu').style.display='none';$('netModal').classList.remove('show');
+ $('exitMenu').style.display='inline-block';setGameHUD(true);syncActionUI();P.mesh.visible=P.tp;
+ $('modeHud').textContent=modeLbl();$('objectiveHud').style.display='block';
+ ren.domElement.requestPointerLock?.();playSceneMusic(gameMode);
+}
+function applyNetworkHit(message){
+ if(message.target!==network.id||!network.match||P.dead>0)return;
+ const attacker=network.remotes.get(message.id),rawDamage=Number(message.damage),damage=Number.isFinite(rawDamage)?Math.max(0,Math.min(200,rawDamage)):0;
+ if(!damage)return;
+ P.hitBy[message.id]=(P.hitBy[message.id]||0)+damage;
+ hurt(damage,attacker?.name||'PEMAIN',attacker||null,!!message.head);
+}
+function handleNetworkEvent(message){
+ if(message.event==='death'){
+  const victimId=message.id,killerId=String(message.data?.killer||'');
+  if(network.deathSeen.has(victimId))return;
+  network.deathSeen.add(victimId);
+  const victim=victimId===network.id?P:network.remotes.get(victimId);
+  if(victim&&victim!==P){victim.hp=0;victim.dead=3;victim.deaths++;startDeath(victim,!!message.data?.head)}
+  const killer=killerId===network.id?P:network.remotes.get(killerId);
+  if(victim){
+   for(const attackerId of Object.keys(victim.hitBy||{}))if(attackerId!==killerId){
+    const assister=attackerId===network.id?P:network.remotes.get(attackerId);
+    if(assister)assister.assists=(assister.assists||0)+1;
+   }
+   victim.hitBy={};
+  }
+  if(killer){killer.kills=(killer.kills||0)+1;feed(killer.name,victim?.name||'PEMAIN',!!message.data?.head);if(killer===P)showKill(victim?.name||'PEMAIN',!!message.data?.head)}
+  if(victim===P){$('msg').textContent='Kamu kalah… respawn';killStreak=0}
+ }else if(message.event==='respawn'){
+  const player=message.id===network.id?P:network.remotes.get(message.id);
+  network.deathSeen.delete(message.id);
+  if(player&&player!==P){player.hp=100;player.dead=0;player.hitBy={};spawn(player);player.mesh.visible=true;reviveChar(player)}
+ }
+}
+function handleNetworkMessage(message){
+ if(message.type==='created'||message.type==='joined'){
+  network.id=String(message.id||'');network.code=String(message.code||'');network.host=message.type==='created';
+  $('netCode').value=network.code;networkStatus('Room '+network.code+' terhubung. Bagikan kode dan alamat server.');
+  if(message.room)syncNetworkRoom(message.room);
+ }else if(message.type==='room')syncNetworkRoom(message.room);
+ else if(message.type==='mode'){network.mode=message.mode==='tdm'?'tdm':'ffa';updateNetworkLobbyUI()}
+ else if(message.type==='start'){networkStatus('Match dimulai.');startNetworkMatch(message.mode)}
+ else if(message.type==='player-state'){
+  const player=network.remotes.get(message.id),s=message.state;
+  if(player&&s&&[s.x,s.y,s.z,s.vx,s.vy,s.vz,s.yaw,s.pitch].every(Number.isFinite)){
+   const limit=arenaLimit;
+   player.target={pos:new V3(Math.max(-limit,Math.min(limit,s.x)),Math.max(0,Math.min(50,s.y)),Math.max(-limit,Math.min(limit,s.z))),
+    vel:new V3(Math.max(-50,Math.min(50,s.vx)),Math.max(-50,Math.min(50,s.vy)),Math.max(-50,Math.min(50,s.vz))),
+    yaw:s.yaw,pitch:Math.max(-1.5,Math.min(1.5,s.pitch)),h:Math.max(.5,Math.min(2,Number.isFinite(s.h)?s.h:1.7)),
+    wp:Math.max(0,Math.min(WP.length-1,s.wp|0)),gear:['main','knife','grenade'].includes(s.gear)?s.gear:'main',ads:Math.max(0,Math.min(1,Number(s.ads)||0))};
+  }
+ }else if(message.type==='shot'){
+  const shot=message.shot,from=shot?.from,to=shot?.to;
+  if(Array.isArray(from)&&Array.isArray(to)&&[...from,...to].every(Number.isFinite))tracer(new V3(...from),new V3(...to),0xffa76c);
+ }else if(message.type==='hit'){
+  const rawDamage=Number(message.damage),damage=Number.isFinite(rawDamage)?Math.max(0,Math.min(200,rawDamage)):0,target=network.remotes.get(message.target);
+  const actual=target?Math.min(target.hp,damage):message.target===network.id?Math.min(P.hp,damage):damage;
+  if(target){target.hp=Math.max(0,target.hp-actual);target.hitBy[message.id]=(target.hitBy[message.id]||0)+actual}
+  const attacker=network.remotes.get(message.id);
+  if(attacker)attacker.damageDealt=(attacker.damageDealt||0)+actual;
+  applyNetworkHit(message);
+ }else if(message.type==='game-event')handleNetworkEvent(message);
+ else if(message.type==='error'){networkStatus(message.message||'Permintaan room gagal.');network.closing=true;network.socket?.close()}
+}
+function connectNetwork(action){
+ if(network.socket&&network.socket.readyState<2){networkStatus('Sudah terhubung atau sedang menghubungkan.');return}
+ const url=$('netUrl').value.trim();
+ try{const parsed=new URL(url);if(!['ws:','wss:'].includes(parsed.protocol))throw new Error('Gunakan alamat ws:// atau wss://')}
+ catch(error){networkStatus(error.message||'Alamat server tidak valid.');return}
+ const code=$('netCode').value.trim().toUpperCase();
+ const payload={type:action,name:P.name,callsign:$('profileCallsign').value.trim(),mode:$('netMode').value,team:'vs'};
+ if(action==='join'&&!code){networkStatus('Masukkan kode room terlebih dahulu.');return}
+ if(action==='join')payload.code=code;
+ try{
+  const socket=new WebSocket(url);network.socket=socket;network.closing=false;network.room=null;networkStatus('Menghubungkan ke server…');
+  try{localStorage.setItem('gs_serverUrl',url)}catch{}
+  socket.addEventListener('open',()=>socket.send(JSON.stringify(payload)));
+  socket.addEventListener('message',event=>{try{handleNetworkMessage(JSON.parse(event.data))}catch(error){networkStatus('Pesan server tidak valid: '+error.message)}});
+  socket.addEventListener('error',()=>networkStatus('Gagal terhubung. Periksa alamat server dan jaringan.'));
+  socket.addEventListener('close',()=>{
+   const wasMatch=network.match;network.socket=null;network.room=null;network.id='';network.code='';network.host=false;network.remotes.forEach(p=>removeNetworkPlayer(p.networkId));
+   updateNetworkLobbyUI();
+   if(wasMatch){network.match=false;started=false;bots.forEach(b=>{b.off=false;b.mesh.visible=true});openMenu();networkStatus('Koneksi terputus; kembali ke lobi.')}
+   else if(!network.closing)networkStatus('Koneksi server terputus.');
+  });
+ }catch(error){networkStatus('Tidak dapat membuka koneksi: '+error.message)}
+}
+function updateNetworkPlayers(dt){
+ if(!network.match)return;
+ for(const player of network.remotes.values()){
+  const target=player.target;
+  if(target&&player.hp>0){
+   player.pos.lerp(target.pos,Math.min(1,dt*14));player.vel.lerp(target.vel,Math.min(1,dt*12));
+   const turn=Math.atan2(Math.sin(target.yaw-player.yaw),Math.cos(target.yaw-player.yaw));
+   player.yaw+=turn*Math.min(1,dt*14);player.pitch=target.pitch;player.h=target.h;player.wp=target.wp;player.ads=target.ads;
+   player.heldGear=target.gear;player.mesh.position.copy(player.pos);player.mesh.rotation.y=player.yaw;
+   setCharWeapon(player.mesh,player.wp);setCharGear(player.mesh,player.heldGear);animChar(player.mesh,player,T,dt);
+  }
+ }
+ if(network.socket?.readyState===WebSocket.OPEN&&T-network.lastStateAt>=.05){
+  network.lastStateAt=T;
+  sendNetwork({type:'state',state:{x:P.pos.x,y:P.pos.y,z:P.pos.z,vx:P.vel.x,vy:P.vel.y,vz:P.vel.z,h:P.h,yaw:P.yaw,pitch:P.pitch,hp:P.hp,dead:P.dead>0,wp:cw,gear:activeGear,ads:P.ads}});
+ }
+}
+$('networkBtn').onclick=showNetworkModal;
+$('netClose').onclick=()=>$('netModal').classList.remove('show');
+$('netModal').addEventListener('click',e=>{if(e.target===$('netModal'))$('netModal').classList.remove('show')});
+$('netCreate').onclick=()=>connectNetwork('create');
+$('netJoin').onclick=()=>connectNetwork('join');
+$('netMode').onchange=()=>{network.mode=$('netMode').value;sendNetwork({type:'mode',mode:network.mode,team:'vs'})};
+$('netReady').onclick=()=>{network.ready=!network.ready;sendNetwork({type:'ready',ready:network.ready})};
+$('netStart').onclick=()=>sendNetwork({type:'start',mode:network.mode,team:'vs'});
+function leaveNetworkRoom(){
+ const wasMatch=network.match;
+ network.closing=true;sendNetwork({type:'leave'});
+ if(network.socket){network.socket.close();network.socket=null}
+ network.match=false;network.room=null;network.id='';network.code='';network.host=false;network.remotes.forEach(p=>removeNetworkPlayer(p.networkId));
+ if(wasMatch){started=false;bots.forEach(b=>{b.off=false;b.mesh.visible=true})}
+ updateNetworkLobbyUI();networkStatus('Keluar dari room.');$('netModal').classList.remove('show');
+}
+$('netLeave').onclick=leaveNetworkRoom;
 
 // ===== LOBBY 3D SHOWCASE & GARUDA HIGH UI =====
 let lobbyRot=0.35,lobbyDrag=false,lobbyLastX=0;
@@ -2424,7 +2702,7 @@ function feed(a,b,hd){const d=document.createElement('div');d.className='kf';
 // ===== TEMBAK =====
 const ray=new THREE.Raycaster();
 function cast(o,d,far,ign){ray.set(o,d);ray.far=far;const hs=ray.intersectObjects(solids.concat(charMeshes),false);
- for(const h of hs){if(h.object.userData.cosmetic)continue;const ow=h.object.userData.owner;if(ow&&(ow===ign||ow.hp<=0||ow.off||ow.escaped))continue;if(ow&&ow.ai&&!isHostile(ign||P,ow))continue;return{p:h.point,o:ow,head:h.object.userData.head,mesh:h.object,normal:h.face?.normal?.clone()}}return null}
+ for(const h of hs){if(h.object.userData.cosmetic)continue;const ow=h.object.userData.owner;if(ow&&(ow===ign||ow.hp<=0||ow.off||ow.escaped))continue;if(ow?.isNetworkPlayer&&!network.match)continue;if(ow&&(ow.ai||ow.isNetworkPlayer)&&!isHostile(ign||P,ow))continue;return{p:h.point,o:ow,head:h.object.userData.head,mesh:h.object,normal:h.face?.normal?.clone()}}return null}
 function aimDir(spread){const cp=Math.cos(P.pitch);const d=new V3(-Math.sin(P.yaw)*cp,Math.sin(P.pitch),-Math.cos(P.yaw)*cp);
  if(spread)d.add(new V3((Math.random()-.5)*spread,(Math.random()-.5)*spread,(Math.random()-.5)*spread)).normalize();return d}
 const eyePos=()=>new V3(P.pos.x,P.pos.y+P.eye,P.pos.z);
@@ -2451,7 +2729,7 @@ function updScoreboard(){
  $('sbTime').textContent=fmtT(matchT);
  $('sbObj').textContent=SB_OBJ[gameMode]||'';
  const live=bots.filter(b=>!b.off);
- const all=[{n:P.name,team:P.team,k:P.kills||0,d:P.deaths||0,pos:P.pos,me:1},...live.map(b=>({n:b.name,team:b.team,k:b.kills||0,d:b.deaths||0,pos:b.pos}))];
+ const all=[{n:P.name,team:P.team,k:P.kills||0,d:P.deaths||0,pos:P.pos,me:1},...live.map(b=>({n:b.name,team:b.team,k:b.kills||0,d:b.deaths||0,pos:b.pos})),...[...network.remotes.values()].map(b=>({n:b.name,team:b.team,k:b.kills||0,d:b.deaths||0,pos:b.pos}))];
  let h='';
  if(gameMode==='tdm'||gameMode==='ctf'){
   const F=all.filter(x=>x.team==='force'),R=all.filter(x=>x.team==='rebel');
@@ -2517,6 +2795,11 @@ function dmgTarget(r,dmg){const o=r.o;if(!o)return;const dm=dmg*(r.head?2:1);
    awardAssists(o,'__player__');
    feed(P.name,o.name,r.head);showKill(o.name,!!r.head);
   }
+ }else if(o.isNetworkPlayer&&network.match){
+  const actual=Math.max(0,Math.min(o.hp,dm));
+  if(actual<=0)return;
+  P.damageDealt=(P.damageDealt||0)+actual;o.hp-=actual;o.hitBy[network.id]=(o.hitBy[network.id]||0)+actual;
+  sendNetwork({type:'hit',target:o.networkId,damage:dm,head:!!r.head});
  }
 }
 function clearGrenades(){for(const g of grenades){scene.remove(g.mesh);g.mesh.geometry.dispose();g.mesh.material.dispose()}grenades=[]}
@@ -2539,7 +2822,7 @@ function updateGrenades(dt){
   g.mesh.position.copy(b.pos);
   if(g.fuse>0)continue;
   const pos=b.pos.clone();
-  for(const enemy of bots){
+  for(const enemy of [...bots,...(network.match?[...network.remotes.values()]:[])]){
    if(enemy.off||enemy.hp<=0||enemy.escaped||!isHostile(P,enemy))continue;
    const distance=pos.distanceTo(new V3(enemy.pos.x,enemy.pos.y+enemy.h*.5,enemy.pos.z));
    if(distance<6) dmgTarget({o:enemy,p:enemy.pos.clone(),head:false},Math.round(95*(1-distance/6)));
@@ -2555,7 +2838,8 @@ function fire(){if(P.escaped||cd>0||rel>0||sw>0||mel>0||P.dead>0||DR1.t>0)return
  if(a.mag<=0){reload();return}a.mag--;cd=w.rate;
  const hs=Math.hypot(P.vel.x,P.vel.z),sp=w.spr*(1-.6*P.ads)*(P.ground?1:2)*(1+hs/12),o=eyePos(),mz=o.clone().addScaledVector(aimDir(0),.8);
  for(let i=0;i<w.pel;i++){const d=aimDir(sp),r=cast(o,d,150,null),e=r?r.p:o.clone().addScaledVector(d,150);
-  tracer(mz,e);if(r){if(r.o)dmgTarget(r,w.dmg);else spark(r.p,0xffe0a0)}}
+  tracer(mz,e);if(network.match)sendNetwork({type:'shot',shot:{from:[mz.x,mz.y,mz.z],to:[e.x,e.y,e.z]}});
+  if(r){if(r.o)dmgTarget(r,w.dmg);else spark(r.p,0xffe0a0)}}
  if(P.mesh&&P.mesh.userData)P.mesh.userData.shootAnim=0.14;kick+=w.kick;P.pitch+=w.kick*.006;flashT=.05;sfx(w.snd,.12,'sawtooth',.09);if(a.mag==0&&a.res>0)setTimeout(reload,250)}
 function reload(){if(activeGear!=='main')return;const a=ammo[cw],w=WP[cw];if(DR1.t>0||rel>0||a.mag>=w.mag||a.res<=0||sw>0)return;rel=w.rt;relOn=true;relW=cw;if(P.mesh&&P.mesh.userData)P.mesh.userData.reloadAnim=w.rt;sfx(180,.1,'square',.05)}
 function availableGearSlots(){return [...(matchWeapons.length>1?[0,1]:[0]),2,...(grenadesRemaining>0?[3]:[])]}
@@ -2659,20 +2943,22 @@ function heal(){
  syncActionUI();
 }
 
-function hurt(d,from,by){if(P.escaped||P.dead>0||objectiveDone)return;
+function hurt(d,from,by,head=false){if(P.escaped||P.dead>0||objectiveDone)return;
  const actual=Math.max(0,Math.min(P.hp,d));
  if(by&&by.ai)by.damageDealt=(by.damageDealt||0)+actual;
- if(by&&by.name){P.hitBy=P.hitBy||{};P.hitBy[by.name]=(P.hitBy[by.name]||0)+actual}
+ if(by&&by.name&&!network.match){P.hitBy=P.hitBy||{};P.hitBy[by.name]=(P.hitBy[by.name]||0)+actual}
  blood(P.pos.clone().add(new V3(0,1.2,0)),by&&by.pos?P.pos.clone().sub(by.pos).setY(0).normalize():new V3(0,0,-1),8);
  P.hp-=d;$('flash').style.opacity=1;setTimeout(()=>$('flash').style.opacity=0,150);
  if(P.hp<=0){
-  P.hp=0;P.dead=3;P.deaths++;startDeath(P);crouchToggle=false;killStreak=0;
+  P.hp=0;P.dead=3;P.deaths++;startDeath(P,head);crouchToggle=false;killStreak=0;
   dropCarriedFlags(P);
-  if(by){by.kills=(by.kills||0)+1;awardAssists(P,by.name)}else P.hitBy={};
-  feed(from,P.name);$('msg').textContent='Kamu kalah… respawn';
+  if(network.match){
+   sendNetwork({type:'game-event',event:'death',data:{killer:by?.networkId||'',head:!!head}});
+  }else if(by){by.kills=(by.kills||0)+1;awardAssists(P,by.name)}else P.hitBy={};
+  if(!network.match)feed(from,P.name,head);$('msg').textContent='Kamu kalah… respawn';
  }
 }
-function respawn(){P.maxHp=getMaxHp();P.hp=P.maxHp;P.dead=0;P.h=1.7;P.slide=0;crouchToggle=false;clearGrenades();grenadesRemaining=1;setCharGrenades(P.mesh,grenadesRemaining);setCharGear(P.mesh,activeGear);reviveChar(P);ammo.forEach((a,i)=>{a.mag=WP[i].mag;a.res=WP[i].res});spawn(P);$('msg').textContent='';syncActionUI()}
+function respawn(){P.maxHp=getMaxHp();P.hp=P.maxHp;P.dead=0;P.h=1.7;P.slide=0;crouchToggle=false;clearGrenades();grenadesRemaining=1;setCharGrenades(P.mesh,grenadesRemaining);setCharGear(P.mesh,activeGear);reviveChar(P);ammo.forEach((a,i)=>{a.mag=WP[i].mag;a.res=WP[i].res});spawn(P);if(network.match){network.deathSeen.delete(network.id);sendNetwork({type:'game-event',event:'respawn',data:{}})}$('msg').textContent='';syncActionUI()}
 
 // ===== INPUT =====
 const keys={},pressed={};let started=false,locked=false,hadLock=false,noLock=false,drag=false,mR=false,mL=false;
@@ -2707,6 +2993,7 @@ function closeMenuAndPlay(){
 }
 
 $('go').onclick=()=>{
+ if(network.room){showNetworkModal();networkStatus('Keluar dari room sebelum memulai pertandingan solo.');return}
  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
  ensureAudio();
  saveProfile(true);
@@ -3153,7 +3440,8 @@ function score(){
  const teamMode=isTeamMode();
  const l=[
   {n:P.name,team:P.team,k:P.kills,d:P.deaths},
-  ...bots.filter(b=>!b.off).map(b=>({n:b.name,team:b.team,k:b.kills,d:b.deaths}))
+  ...bots.filter(b=>!b.off).map(b=>({n:b.name,team:b.team,k:b.kills,d:b.deaths})),
+  ...[...network.remotes.values()].map(b=>({n:b.name,team:b.team,k:b.kills,d:b.deaths}))
  ].sort((a,b)=>b.k-a.k).slice(0,6);
  $('score').innerHTML='<b>Skor</b><br>'+l.map(x=>{
   const tag=teamMode?(x.team==='force'?'<span style="color:#6bc8ff">[F]</span> ':'<span style="color:#ff8a80">[R]</span> '):'';
@@ -3167,7 +3455,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  if(started&&!isMenuOpen()&&!editing){cd-=dt;rel-=dt;sw-=dt;mel-=dt;switchAnimT=Math.max(0,switchAnimT-dt);flashT-=dt;healCD=Math.max(0,healCD-dt);if(!objectiveDone)matchT+=dt;sbT+=dt;if(sbT>.2){sbT=0;updScoreboard()}
   if(relOn&&rel<=0){relOn=false;const w=WP[relW],a=ammo[relW],n=Math.min(w.mag-a.mag,a.res);a.mag+=n;a.res-=n}
   if(mel>0&&mel<.27&&!mdone){mdone=1;doMelee()}
-  stepDrink(P,DR1,dt,msg1);updPlayer(dt,T);bots.forEach(b=>{if(!b.off)updBot(b,dt,T)});updateGrenades(dt);updHealFx(dt);updateObjectives(dt,T);updDeaths(dt);
+  stepDrink(P,DR1,dt,msg1);updPlayer(dt,T);updateNetworkPlayers(dt);bots.forEach(b=>{if(!b.off)updBot(b,dt,T)});updateGrenades(dt);updHealFx(dt);updateObjectives(dt,T);updDeaths(dt);
   scoreT+=dt;if(scoreT>.5){scoreT=0;score()}
   hud()}
 

@@ -19,20 +19,23 @@ CARA BUILD DARI HP
 6. Setelah selesai, buka workflow run terbaru, bagian Artifacts, unduh Garuda-Strike-debug-apk.zip.
 7. Ekstrak ZIP dan instal app-debug.apk. Izinkan instalasi dari sumber browser/file manager bila Android meminta.
 
-CARA COOP WI-FI
-- Jalankan aplikasi di HP host. Layanan LAN aktif otomatis dan berjalan di port 8787.
-- Di HP host, buat room dari menu COOP. URL lokal otomatis diarahkan ke ws://127.0.0.1:8787.
-- HP pemain lain harus tersambung ke Wi-Fi yang sama. Pada halaman COOP mereka isi alamat ws://IP-HP-HOST:8787 (IP ditampilkan di teks bantuan pada HP host), lalu masukkan kode room.
+CARA MULTIPLAYER LAN
+- Jalankan aplikasi pada HP host; layanan WebSocket LAN aktif otomatis di port 8787.
+- Di lobi, pilih MULTIPLAYER lalu BUAT ROOM. Host memilih Free For All atau Team Deathmatch.
+- Pemain lain harus berada di Wi-Fi yang sama. Masukkan ws://IP-HP-HOST:8787 dan kode room yang dibagikan host, lalu pilih GABUNG ROOM dan SIAP.
+- Host dapat memulai pertandingan setelah minimal satu pemain lain bergabung dan semua pemain siap. Room mendukung maksimal 8 pemain.
 - Kode room bukan pengganti alamat IP. Belum ada pencarian host otomatis/mDNS.
 
 MULTIPLAYER ONLINE
-- Perlu server Node.js terpisah dari folder server-online pada paket awal, dipasang pada VPS/hosting dan menggunakan WSS.
-- Isikan alamat wss://domain-server pada kolom server di mode Online.
+- WebSocket server Android yang disertakan hanya untuk LAN; tidak menerima koneksi dari internet publik.
+- Untuk online, siapkan server WebSocket eksternal yang kompatibel dengan protokol room Garuda Strike, deploy di VPS/hosting, dan gunakan WSS.
+- Masukkan alamat wss://domain-server pada kolom alamat server. Proyek ini belum menyertakan server online.
 
 BATASAN / CATATAN PENTING
-- HTML game memakai Three.js dari CDN cdnjs. Karena file CDN tidak tersedia untuk dibundel pada saat proyek ini disiapkan, pemuatan game memerlukan internet saat WebView mengambil Three.js. Setelah berhasil dimuat, cache WebView mungkin membantu, tetapi jangan menganggap mode offline sudah terjamin. Untuk COOP tanpa internet, Three.js harus disertakan lokal di assets dan tag script HTML diarahkan ke file lokal.
+- HTML game memakai Three.js dari CDN cdnjs. Karena file CDN tidak tersedia untuk dibundel pada saat proyek ini disiapkan, pemuatan game memerlukan internet saat WebView mengambil Three.js. Setelah berhasil dimuat, cache WebView mungkin membantu, tetapi jangan menganggap mode offline sudah terjamin. Untuk multiplayer LAN tanpa internet, Three.js harus disertakan lokal di assets dan tag script HTML diarahkan ke file lokal.
 - Server Android adalah implementasi Java dari protokol room dasar. Belum diuji di perangkat Android fisik; build sukses tidak menjamin semua perilaku jaringan/game sempurna.
-- Server relay posisi/tembakan/hit/ready dan mode room. Damage, skor, anti-cheat, dan objektif belum authoritative.
+- Multiplayer saat ini mendukung Free For All dan Team Deathmatch; mode lain tetap tersedia di permainan solo melawan bot.
+- Server merelay posisi, tembakan, hit, status siap, dan room. Damage, skor, serta anti-cheat belum server-authoritative; gunakan server tepercaya saja.
 - APK debug bukan rilis Play Store.
 - Simpan salinan proyek di cloud. Jangan menghapus repository sebelum APK diunduh.
 
