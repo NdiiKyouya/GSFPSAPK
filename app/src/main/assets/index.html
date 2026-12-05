@@ -729,7 +729,7 @@ body:not(.playing) #lootPrompt{display:none !important}
   <label class="net-field">ALAMAT SERVER (WebSocket / Secure WebSocket)
    <input id="netUrl" type="url" inputmode="url" autocomplete="url" value="ws://127.0.0.1:8787" placeholder="ws://IP-HOST:8787 atau wss://domain">
   </label>
-  <p id="netHelp">LAN: host game di HP, lalu pemain lain masukkan IP host pada Wi-Fi yang sama. Online membutuhkan server WebSocket yang kompatibel.</p>
+  <p id="netHelp">LAN: gunakan ws://IP-HOST:8787 pada Wi-Fi yang sama. Online: deploy server gratis, lalu gunakan wss://alamat-server.</p>
   <div class="net-actions">
    <button id="netCreate" class="primary">BUAT ROOM</button>
   </div>
@@ -1229,7 +1229,7 @@ function animChar(g,e,t,dt=0.016){
 
 // ===== PEMAIN =====
 const P={isPlayer:true,team:'force',pos:new V3(),vel:new V3(),h:1.7,eye:1.55,hp:100,maxHp:100,yaw:0,pitch:0,slide:0,sdir:new V3(),coyote:0,wallT:0,wn:new V3(),mant:null,dead:0,kills:0,assists:0,deaths:0,damageDealt:0,flagCaptures:0,portalsFound:0,escaped:false,hitBy:{},tp:false,ads:0,jbuf:0,name:'GARUDA'};
-const network={socket:null,id:'',code:'',host:false,mode:'ffa',room:null,match:false,ready:false,lastStateAt:0,remotes:new Map(),deathSeen:new Set(),closing:false};
+const network={socket:null,id:'',code:'',host:false,mode:'ffa',room:null,match:false,ready:false,lastStateAt:0,heartbeatTimer:null,remotes:new Map(),deathSeen:new Set(),closing:false};
 P.mesh=mkChar(0xe53935,null);P.mesh.visible=false;
 const spawns=[];for(let i=0;i<12;i++){const a=i/12*Math.PI*2;spawns.push(new V3(Math.cos(a)*78,0,Math.sin(a)*78))}
 function spawn(e){
@@ -2348,11 +2348,14 @@ function connectNetwork(action){
  if(action==='join')payload.code=code;
  try{
   const socket=new WebSocket(url);network.socket=socket;network.closing=false;network.room=null;networkStatus('Menghubungkan ke server…');
+  clearInterval(network.heartbeatTimer);
+  network.heartbeatTimer=setInterval(()=>sendNetwork({type:'ping'}),25_000);
   try{localStorage.setItem('gs_serverUrl',url)}catch{}
   socket.addEventListener('open',()=>socket.send(JSON.stringify(payload)));
   socket.addEventListener('message',event=>{try{handleNetworkMessage(JSON.parse(event.data))}catch(error){networkStatus('Pesan server tidak valid: '+error.message)}});
   socket.addEventListener('error',()=>networkStatus('Gagal terhubung. Periksa alamat server dan jaringan.'));
   socket.addEventListener('close',()=>{
+   clearInterval(network.heartbeatTimer);network.heartbeatTimer=null;
    const wasMatch=network.match;network.socket=null;network.room=null;network.id='';network.code='';network.host=false;network.remotes.forEach(p=>removeNetworkPlayer(p.networkId));
    updateNetworkLobbyUI();
    if(wasMatch){network.match=false;started=false;bots.forEach(b=>{b.off=false;b.mesh.visible=true});openMenu();networkStatus('Koneksi terputus; kembali ke lobi.')}
@@ -2388,6 +2391,7 @@ $('netStart').onclick=()=>sendNetwork({type:'start',mode:network.mode,team:'vs'}
 function leaveNetworkRoom(){
  const wasMatch=network.match;
  network.closing=true;sendNetwork({type:'leave'});
+ clearInterval(network.heartbeatTimer);network.heartbeatTimer=null;
  if(network.socket){network.socket.close();network.socket=null}
  network.match=false;network.room=null;network.id='';network.code='';network.host=false;network.remotes.forEach(p=>removeNetworkPlayer(p.networkId));
  if(wasMatch){started=false;bots.forEach(b=>{b.off=false;b.mesh.visible=true})}
